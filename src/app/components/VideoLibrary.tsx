@@ -1,0 +1,249 @@
+import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { 
+  Play, 
+  Star, 
+  ChevronRight, 
+  ChevronLeft,
+  X
+} from 'lucide-react';
+import { ImageWithFallback } from './figma/ImageWithFallback';
+import Slider from "react-slick";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
+
+const videos = [
+  {
+    id: 1,
+    title: "RECOVERY FLOW : ZENITH MODE",
+    trainer: "ARIA THORNE",
+    duration: "15 MIN",
+    intensity: "VERY LOW",
+    rating: "4.9",
+    category: "YOGA",
+    thumbnail: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=2070&auto=format&fit=crop"
+  },
+  {
+    id: 2,
+    title: "ENDURANCE LAB : OXYGEN FLOW",
+    trainer: "COACH MARCUS",
+    duration: "60 MIN",
+    intensity: "HIGH",
+    rating: "4.8",
+    category: "RUNNING",
+    thumbnail: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?q=80&w=2070&auto=format&fit=crop"
+  },
+  {
+    id: 3,
+    title: "POWER PLYOS : VERTICAL THRUST",
+    trainer: "JORDAN LEE",
+    duration: "35 MIN",
+    intensity: "EXTREME",
+    rating: "5.0",
+    category: "HIIT",
+    thumbnail: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=2070&auto=format&fit=crop"
+  },
+  {
+    id: 4,
+    title: "UPPER BODY POWER : ALPHA STRENG1",
+    trainer: "COACH ALEX RIVERA",
+    duration: "45 MIN",
+    intensity: "HIGH",
+    rating: "4.9",
+    category: "STRENGTH",
+    thumbnail: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070&auto=format&fit=crop"
+  },
+  {
+    id: 5,
+    title: "HIIT BLAST : NEURAL CORE",
+    trainer: "SARAH JENKINS",
+    duration: "30 MIN",
+    intensity: "EXTREME",
+    rating: "5.0",
+    category: "CARDIO",
+    thumbnail: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop"
+  }
+];
+
+function NextArrow(props: any) {
+  const { onClick } = props;
+  return (
+    <button
+      className="absolute right-0 top-[60%] -translate-y-1/2 z-20 w-14 h-14 bg-white/10 backdrop-blur-3xl border border-white/10 rounded-full text-white hover:bg-primary hover:text-black transition-all flex items-center justify-center shadow-2xl group active:scale-90"
+      onClick={onClick}
+    >
+      <ChevronRight className="w-8 h-8" />
+    </button>
+  );
+}
+
+function PrevArrow(props: any) {
+  const { onClick } = props;
+  return (
+    <button
+      className="absolute left-0 top-[60%] -translate-y-1/2 z-20 w-14 h-14 bg-white/10 backdrop-blur-3xl border border-white/10 rounded-full text-white hover:bg-primary hover:text-black transition-all flex items-center justify-center shadow-2xl group active:scale-90"
+      onClick={onClick}
+    >
+      <ChevronLeft className="w-8 h-8" />
+    </button>
+  );
+}
+
+export function VideoLibrary() {
+  const [activeVideo, setActiveVideo] = React.useState<any>(null);
+
+  const sliderSettings = {
+    dots: false,
+    infinite: true,
+    speed: 600,
+    slidesToShow: 4,
+    slidesToScroll: 1,
+    nextArrow: <NextArrow />,
+    prevArrow: <PrevArrow />,
+    responsive: [
+      {
+        breakpoint: 1536,
+        settings: { slidesToShow: 4 }
+      },
+      {
+        breakpoint: 1280,
+        settings: { slidesToShow: 3 }
+      },
+      {
+        breakpoint: 1024,
+        settings: { slidesToShow: 2 }
+      },
+      {
+        breakpoint: 640,
+        settings: { slidesToShow: 1 }
+      }
+    ]
+  };
+
+  return (
+    <section className="py-20 bg-black relative" id="video-library">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="relative">
+          <Slider {...sliderSettings}>
+            {videos.map((video) => (
+              <div key={video.id} className="px-3">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  className="group cursor-pointer"
+                  onClick={() => setActiveVideo(video)}
+                >
+                  {/* Image Container with Centered Duration */}
+                  <div className="relative mb-12">
+                    <div className="w-full aspect-[4/3] rounded-[3.5rem] overflow-hidden border border-white/5 group-hover:border-primary/40 transition-all duration-700 bg-white/5 shadow-2xl">
+                      <ImageWithFallback 
+                        src={video.thumbnail}
+                        alt={video.title}
+                        className="w-full h-full object-cover grayscale brightness-50 group-hover:grayscale-0 group-hover:brightness-100 group-hover:scale-110 transition-all duration-1000"
+                      />
+                      <div className="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors" />
+                    </div>
+                    
+                    {/* Centered Duration Text - Matching Image Layout */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                      <div className="flex flex-col items-center">
+                        <span className="text-3xl font-black text-primary tracking-tighter leading-none">{video.duration.split(' ')[0]}</span>
+                        <span className="text-sm font-black text-primary tracking-[0.2em] uppercase mt-1 italic">{video.duration.split(' ')[1]}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Content - Category & Rating */}
+                  <div className="flex items-center gap-4 mb-10">
+                    <span className="text-[10px] font-black text-primary tracking-[0.2em] uppercase">{video.category}</span>
+                    <div className="flex items-center gap-1.5 text-primary">
+                      <Star className="w-3.5 h-3.5 fill-primary" />
+                      <span className="text-xs font-black italic">{video.rating}</span>
+                    </div>
+                  </div>
+
+                  {/* Title - Huge, Italicized, Multi-line with Colon */}
+                  <div className="space-y-4 mb-12">
+                    {video.title.split(' : ').map((part, i) => (
+                      <React.Fragment key={i}>
+                        <h3 className="text-4xl lg:text-5xl font-black text-white leading-[0.9] uppercase italic tracking-tighter group-hover:text-primary transition-colors duration-300">
+                          {part}
+                        </h3>
+                        {i === 0 && (
+                          <div className="text-2xl font-black text-white/20 group-hover:text-primary/20 transition-colors py-1">:</div>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </div>
+
+                  {/* Trainer Info */}
+                  <div className="flex flex-col">
+                    <span className="text-[9px] font-black text-gray-500 tracking-[0.2em] uppercase mb-1">WITH {video.trainer.split(' ').slice(0, -1).join(' ')}</span>
+                    <span className="text-[9px] font-black text-gray-500 tracking-[0.2em] uppercase">{video.trainer.split(' ').slice(-1)}</span>
+                  </div>
+                </motion.div>
+              </div>
+            ))}
+          </Slider>
+        </div>
+
+        {/* Video Player Modal */}
+        <AnimatePresence>
+          {activeVideo && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 bg-black/98 backdrop-blur-2xl"
+              onClick={() => setActiveVideo(null)}
+            >
+              <motion.div
+                initial={{ scale: 0.9, y: 40 }}
+                animate={{ scale: 1, y: 0 }}
+                exit={{ scale: 0.9, y: 40 }}
+                className="w-full max-w-6xl bg-[#080808] rounded-[3.5rem] overflow-hidden shadow-2xl border border-white/10"
+                onClick={e => e.stopPropagation()}
+              >
+                <div className="relative aspect-video bg-black">
+                  <ImageWithFallback 
+                    src={activeVideo.thumbnail}
+                    alt={activeVideo.title}
+                    className="w-full h-full object-cover opacity-30 grayscale"
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Play className="w-24 h-24 text-primary opacity-50" />
+                  </div>
+                  <button 
+                    onClick={() => setActiveVideo(null)}
+                    className="absolute top-8 right-8 p-4 bg-white/5 hover:bg-white/10 rounded-full text-white transition-all border border-white/10"
+                  >
+                    <X className="w-6 h-6" />
+                  </button>
+                </div>
+                
+                <div className="p-10 md:p-16">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+                    <div>
+                      <div className="flex items-center gap-4 mb-4">
+                        <span className="px-4 py-1.5 bg-primary/10 rounded-lg text-[10px] font-black text-primary uppercase tracking-widest border border-primary/20">
+                          {activeVideo.category}
+                        </span>
+                        <span className="text-gray-500 font-black text-[10px] uppercase tracking-widest">{activeVideo.duration} • {activeVideo.intensity} INTENSITY</span>
+                      </div>
+                      <h4 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase italic leading-none mb-6">{activeVideo.title}</h4>
+                      <p className="text-xl text-gray-500 font-medium italic">Master protocol led by {activeVideo.trainer}.</p>
+                    </div>
+                    
+                    <button className="px-12 py-6 bg-primary text-black rounded-full text-sm font-black uppercase tracking-widest hover:bg-white transition-all shadow-[0_0_50px_rgba(175,255,0,0.1)] active:scale-95">
+                      START SESSION
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}
