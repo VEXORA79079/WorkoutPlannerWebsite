@@ -21,7 +21,8 @@ const videos = [
     intensity: "VERY LOW",
     rating: "4.9",
     category: "YOGA",
-    thumbnail: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=2070&auto=format&fit=crop"
+    thumbnail: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=2070&auto=format&fit=crop",
+    videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-woman-doing-yoga-exercises-4739-large.mp4"
   },
   {
     id: 2,
@@ -31,7 +32,8 @@ const videos = [
     intensity: "HIGH",
     rating: "4.8",
     category: "RUNNING",
-    thumbnail: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?q=80&w=2070&auto=format&fit=crop"
+    thumbnail: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?q=80&w=2070&auto=format&fit=crop",
+    videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-man-running-on-the-beach-1191-large.mp4"
   },
   {
     id: 3,
@@ -41,7 +43,8 @@ const videos = [
     intensity: "EXTREME",
     rating: "5.0",
     category: "HIIT",
-    thumbnail: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=2070&auto=format&fit=crop"
+    thumbnail: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=2070&auto=format&fit=crop",
+    videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-man-working-out-in-the-gym-4759-large.mp4"
   },
   {
     id: 4,
@@ -51,7 +54,8 @@ const videos = [
     intensity: "HIGH",
     rating: "4.9",
     category: "STRENGTH",
-    thumbnail: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070&auto=format&fit=crop"
+    thumbnail: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070&auto=format&fit=crop",
+    videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-muscular-man-lifting-weights-4743-large.mp4"
   },
   {
     id: 5,
@@ -61,7 +65,8 @@ const videos = [
     intensity: "EXTREME",
     rating: "5.0",
     category: "CARDIO",
-    thumbnail: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop"
+    thumbnail: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop",
+    videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-fitness-woman-jumping-rope-in-the-gym-4762-large.mp4"
   }
 ];
 
@@ -89,7 +94,11 @@ function PrevArrow(props: any) {
   );
 }
 
-export function VideoLibrary() {
+interface VideoLibraryProps {
+  onStartSession?: (workout: any) => void;
+}
+
+export function VideoLibrary({ onStartSession }: VideoLibraryProps) {
   const [activeVideo, setActiveVideo] = React.useState<any>(null);
 
   const sliderSettings = {
@@ -111,22 +120,26 @@ export function VideoLibrary() {
       },
       {
         breakpoint: 1024,
+        settings: { slidesToShow: 3 }
+      },
+      {
+        breakpoint: 768,
         settings: { slidesToShow: 2 }
       },
       {
-        breakpoint: 640,
+        breakpoint: 480,
         settings: { slidesToShow: 1 }
       }
     ]
   };
 
   return (
-    <section className="py-20 bg-black relative" id="video-library">
+    <section className="py-12 bg-black relative" id="video-library">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="relative">
           <Slider {...sliderSettings}>
             {videos.map((video) => (
-              <div key={video.id} className="px-3">
+              <div key={video.id} className="px-2">
                 <motion.div
                   initial={{ opacity: 0 }}
                   whileInView={{ opacity: 1 }}
@@ -134,8 +147,8 @@ export function VideoLibrary() {
                   onClick={() => setActiveVideo(video)}
                 >
                   {/* Image Container with Centered Duration */}
-                  <div className="relative mb-12">
-                    <div className="w-full aspect-[4/3] rounded-[3.5rem] overflow-hidden border border-white/5 group-hover:border-primary/40 transition-all duration-700 bg-white/5 shadow-2xl">
+                  <div className="relative mb-6">
+                    <div className="w-full aspect-square rounded-full overflow-hidden border border-white/5 group-hover:border-primary/40 transition-all duration-700 bg-white/5 shadow-xl">
                       <ImageWithFallback 
                         src={video.thumbnail}
                         alt={video.title}
@@ -147,39 +160,36 @@ export function VideoLibrary() {
                     {/* Centered Duration Text - Matching Image Layout */}
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                       <div className="flex flex-col items-center">
-                        <span className="text-3xl font-black text-primary tracking-tighter leading-none">{video.duration.split(' ')[0]}</span>
-                        <span className="text-sm font-black text-primary tracking-[0.2em] uppercase mt-1 italic">{video.duration.split(' ')[1]}</span>
+                        <span className="text-2xl font-black text-primary tracking-tighter leading-none">{video.duration.split(' ')[0]}</span>
+                        <span className="text-[10px] font-black text-primary tracking-[0.2em] uppercase italic">{video.duration.split(' ')[1]}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Content - Category & Rating */}
-                  <div className="flex items-center gap-4 mb-10">
-                    <span className="text-[10px] font-black text-primary tracking-[0.2em] uppercase">{video.category}</span>
-                    <div className="flex items-center gap-1.5 text-primary">
-                      <Star className="w-3.5 h-3.5 fill-primary" />
-                      <span className="text-xs font-black italic">{video.rating}</span>
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="text-[8px] font-black text-primary tracking-[0.2em] uppercase">{video.category}</span>
+                    <div className="flex items-center gap-1 text-primary">
+                      <Star className="w-3 h-3 fill-primary" />
+                      <span className="text-[10px] font-black italic">{video.rating}</span>
                     </div>
                   </div>
 
-                  {/* Title - Huge, Italicized, Multi-line with Colon */}
-                  <div className="space-y-4 mb-12">
-                    {video.title.split(' : ').map((part, i) => (
-                      <React.Fragment key={i}>
-                        <h3 className="text-4xl lg:text-5xl font-black text-white leading-[0.9] uppercase italic tracking-tighter group-hover:text-primary transition-colors duration-300">
-                          {part}
-                        </h3>
-                        {i === 0 && (
-                          <div className="text-2xl font-black text-white/20 group-hover:text-primary/20 transition-colors py-1">:</div>
-                        )}
-                      </React.Fragment>
-                    ))}
+                  {/* Title - Compact, Italicized */}
+                  <div className="mb-6 h-16">
+                    <h3 className="text-lg font-black text-white leading-tight uppercase italic tracking-tighter group-hover:text-primary transition-colors duration-300 line-clamp-2">
+                      {video.title}
+                    </h3>
                   </div>
 
                   {/* Trainer Info */}
-                  <div className="flex flex-col">
-                    <span className="text-[9px] font-black text-gray-500 tracking-[0.2em] uppercase mb-1">WITH {video.trainer.split(' ').slice(0, -1).join(' ')}</span>
-                    <span className="text-[9px] font-black text-gray-500 tracking-[0.2em] uppercase">{video.trainer.split(' ').slice(-1)}</span>
+                  <div className="flex items-center gap-3 border-t border-white/5 pt-4">
+                    <div className="w-6 h-6 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-[8px] font-black italic text-gray-500">
+                      {video.trainer.charAt(0)}
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[8px] font-black text-gray-500 tracking-[0.2em] uppercase">{video.trainer}</span>
+                    </div>
                   </div>
                 </motion.div>
               </div>
@@ -194,52 +204,63 @@ export function VideoLibrary() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 bg-black/98 backdrop-blur-2xl"
+              className="fixed inset-0 z-[100] overflow-y-auto bg-black/98 backdrop-blur-2xl px-4 py-8 md:p-12"
               onClick={() => setActiveVideo(null)}
             >
-              <motion.div
-                initial={{ scale: 0.9, y: 40 }}
-                animate={{ scale: 1, y: 0 }}
-                exit={{ scale: 0.9, y: 40 }}
-                className="w-full max-w-6xl bg-[#080808] rounded-[3.5rem] overflow-hidden shadow-2xl border border-white/10"
-                onClick={e => e.stopPropagation()}
-              >
-                <div className="relative aspect-video bg-black">
-                  <ImageWithFallback 
-                    src={activeVideo.thumbnail}
-                    alt={activeVideo.title}
-                    className="w-full h-full object-cover opacity-30 grayscale"
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Play className="w-24 h-24 text-primary opacity-50" />
-                  </div>
-                  <button 
-                    onClick={() => setActiveVideo(null)}
-                    className="absolute top-8 right-8 p-4 bg-white/5 hover:bg-white/10 rounded-full text-white transition-all border border-white/10"
-                  >
-                    <X className="w-6 h-6" />
-                  </button>
-                </div>
-                
-                <div className="p-10 md:p-16">
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
-                    <div>
-                      <div className="flex items-center gap-4 mb-4">
-                        <span className="px-4 py-1.5 bg-primary/10 rounded-lg text-[10px] font-black text-primary uppercase tracking-widest border border-primary/20">
-                          {activeVideo.category}
-                        </span>
-                        <span className="text-gray-500 font-black text-[10px] uppercase tracking-widest">{activeVideo.duration} • {activeVideo.intensity} INTENSITY</span>
-                      </div>
-                      <h4 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase italic leading-none mb-6">{activeVideo.title}</h4>
-                      <p className="text-xl text-gray-500 font-medium italic">Master protocol led by {activeVideo.trainer}.</p>
-                    </div>
-                    
-                    <button className="px-12 py-6 bg-primary text-black rounded-full text-sm font-black uppercase tracking-widest hover:bg-white transition-all shadow-[0_0_50px_rgba(175,255,0,0.1)] active:scale-95">
-                      START SESSION
+              <div className="min-h-full flex items-center justify-center">
+                <motion.div
+                  initial={{ scale: 0.9, y: 40 }}
+                  animate={{ scale: 1, y: 0 }}
+                  exit={{ scale: 0.9, y: 40 }}
+                  className="w-full max-w-6xl bg-[#080808] rounded-[3rem] overflow-hidden shadow-2xl border border-white/10"
+                  onClick={e => e.stopPropagation()}
+                >
+                  <div className="relative aspect-video bg-black overflow-hidden group/player">
+                    <video 
+                      src={activeVideo.videoUrl} 
+                      className="w-full h-full object-cover"
+                      autoPlay 
+                      loop 
+                      muted 
+                      controls
+                      playsInline
+                    />
+                    <button 
+                      onClick={() => setActiveVideo(null)}
+                      className="absolute top-6 right-6 p-3 bg-black/60 hover:bg-white/10 rounded-full text-white transition-all border border-white/10 z-50 opacity-0 group-hover/player:opacity-100 backdrop-blur-md"
+                    >
+                      <X className="w-5 h-5" />
                     </button>
                   </div>
-                </div>
-              </motion.div>
+                  
+                  <div className="p-8 md:p-12">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                      <div>
+                        <div className="flex items-center gap-4 mb-4">
+                          <span className="px-3 py-1 bg-primary/10 rounded-lg text-[10px] font-black text-primary uppercase tracking-widest border border-primary/20">
+                            {activeVideo.category}
+                          </span>
+                          <span className="text-gray-500 font-black text-[10px] uppercase tracking-widest">{activeVideo.duration} • {activeVideo.intensity} INTENSITY</span>
+                        </div>
+                        <h4 className="text-3xl md:text-5xl font-black text-white tracking-tighter uppercase italic leading-tight mb-4">{activeVideo.title}</h4>
+                        <p className="text-lg text-gray-500 font-medium italic">Master protocol led by {activeVideo.trainer}.</p>
+                      </div>
+                      
+                      <button 
+                        onClick={() => {
+                          if (onStartSession) {
+                            onStartSession(activeVideo);
+                            setActiveVideo(null);
+                          }
+                        }}
+                        className="whitespace-nowrap px-10 py-5 bg-primary text-black rounded-full text-xs font-black uppercase tracking-widest hover:bg-white transition-all shadow-[0_0_50px_rgba(175,255,0,0.1)] active:scale-95"
+                      >
+                        START SESSION
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

@@ -19,12 +19,90 @@ import { supabase } from '../../utils/supabase/client';
 import { projectId, publicAnonKey } from '/utils/supabase/info';
 import { toast } from 'sonner';
 
+function NeuralHandshakeOverlay() {
+  return (
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-2xl flex flex-col items-center justify-center gap-8"
+    >
+      <div className="relative">
+        <motion.div 
+          animate={{ rotate: 360 }}
+          transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+          className="w-64 h-64 border border-primary/20 rounded-full flex items-center justify-center"
+        >
+          <div className="w-56 h-56 border border-primary/40 rounded-full flex items-center justify-center">
+            <div className="w-48 h-48 border border-primary/60 rounded-full animate-pulse" />
+          </div>
+        </motion.div>
+        
+        <div className="absolute inset-0 flex items-center justify-center">
+          <motion.div
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.5, type: "spring" }}
+            className="p-6 bg-primary rounded-3xl shadow-[0_0_80px_rgba(175,255,0,0.4)]"
+          >
+            <Activity className="w-12 h-12 text-black" />
+          </motion.div>
+        </div>
+
+        {/* Binary Stream Visuals */}
+        {[...Array(8)].map((_, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 0 }}
+            animate={{ 
+              opacity: [0, 1, 0], 
+              y: [-100, 100],
+              x: Math.sin(i) * 150
+            }}
+            transition={{ 
+              duration: 2 + Math.random(), 
+              repeat: Infinity, 
+              delay: i * 0.2 
+            }}
+            className="absolute top-1/2 left-1/2 text-primary/40 font-mono text-[8px] tracking-widest pointer-events-none"
+          >
+            {Math.random() > 0.5 ? '1' : '0'}{Math.random() > 0.5 ? '1' : '0'}{Math.random() > 0.5 ? '1' : '0'}
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="text-center space-y-4">
+        <motion.h3 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 }}
+          className="text-4xl font-black text-white italic tracking-tighter uppercase"
+        >
+          Neural Handshake <span className="text-primary">Syncing</span>
+        </motion.h3>
+        <div className="flex flex-col items-center gap-2">
+          <motion.div 
+            initial={{ width: 0 }}
+            animate={{ width: 240 }}
+            transition={{ duration: 2, ease: "easeInOut" }}
+            className="h-1 bg-primary rounded-full"
+          />
+          <p className="text-[10px] font-black text-gray-500 uppercase tracking-[0.5em] animate-pulse">
+            Verifying Biometric Hash...
+          </p>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 export function Login() {
   const navigate = useNavigate();
   const [isLoginTypeSelected, setIsLoginTypeSelected] = React.useState(false);
   const [loginMode, setLoginMode] = React.useState<'user' | 'admin' | null>(null);
   const [userAuthView, setUserAuthView] = React.useState<'login' | 'signup'>('login');
   const [isLoading, setIsLoading] = React.useState(false);
+  const [isHandshaking, setIsHandshaking] = React.useState(false);
 
   // Form states
   const [email, setEmail] = React.useState('');
@@ -35,6 +113,22 @@ export function Login() {
     setLoginMode(mode);
     setIsLoginTypeSelected(true);
     setUserAuthView('login');
+  };
+
+  const handleHandshakeSync = async (token: string) => {
+    try {
+      sessionStorage.setItem('handshake_complete', 'true');
+      await fetch(`https://${projectId}.supabase.co/functions/v1/make-server-89d9fedf/log-login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+          'apikey': publicAnonKey
+        }
+      });
+    } catch (e) {
+      console.error("Handshake log failed", e);
+    }
   };
 
   const handleDemoLogin = async () => {
@@ -49,9 +143,11 @@ export function Login() {
         password: demoPassword,
       });
 
-      if (!loginError) {
+      if (!loginError && loginData.session) {
+        setIsHandshaking(true);
+        await handleHandshakeSync(loginData.session.access_token);
         toast.success('System access granted: Demo Mode');
-        navigate('/dashboard');
+        setTimeout(() => navigate('/dashboard?log=true'), 2500);
         return;
       }
 
@@ -66,14 +162,16 @@ export function Login() {
       });
 
       if (response.ok) {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
           email: demoEmail,
           password: demoPassword,
         });
-        if (signInError) throw signInError;
+        if (signInError || !signInData.session) throw signInError || new Error("No session");
         
+        setIsHandshaking(true);
+        await handleHandshakeSync(signInData.session.access_token);
         toast.success('Demo profile initialized. Welcome.');
-        navigate('/');
+        setTimeout(() => navigate('/dashboard?log=true'), 2500);
       } else {
         const errorData = await response.json();
         throw new Error(errorData.error || 'Failed to initialize demo terminal');
@@ -113,33 +211,43 @@ export function Login() {
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || 'Signup failed');
 
-          const { error: signInError } = await supabase.auth.signInWithPassword({
+          const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
             email,
             password,
           });
-          if (signInError) throw signInError;
+          if (signInError || !signInData.session) throw signInError || new Error("No session");
 
+          setIsHandshaking(true);
+          await handleHandshakeSync(signInData.session.access_token);
           toast.success('Profile creation successful.');
-          navigate('/dashboard');
+          setTimeout(() => navigate('/dashboard?log=true'), 2500);
         } else {
-          const { error } = await supabase.auth.signInWithPassword({
+          const { data: signInData, error } = await supabase.auth.signInWithPassword({
             email,
             password,
           });
-          if (error) throw error;
+          if (error || !signInData.session) throw error || new Error("No session");
+          
+          setIsHandshaking(true);
+          await handleHandshakeSync(signInData.session.access_token);
           toast.success('Session initialized.');
-          navigate('/dashboard');
+          setTimeout(() => navigate('/dashboard?log=true'), 2500);
         }
       }
     } catch (err: any) {
       toast.error(err.message || "Authorization failed");
-    } finally {
       setIsLoading(false);
     }
   };
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6 relative overflow-hidden">
+      <AnimatePresence>
+        {isHandshaking && (
+          <NeuralHandshakeOverlay />
+        )}
+      </AnimatePresence>
+
       {/* Background VFX */}
       <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[160px] -z-0" />
       <div className="absolute bottom-0 left-0 translate-y-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-indigo-900/10 rounded-full blur-[160px] -z-0" />
@@ -319,10 +427,10 @@ export function Login() {
                     {isLoading ? (
                       <Loader2 className="w-6 h-6 animate-spin" />
                     ) : (
-                      <>
+                      <div style={{ display: 'contents' }}>
                         {userAuthView === 'login' ? 'INITIALIZE SESSION' : 'DEPLOY PROFILE'}
                         <ChevronRight className="w-5 h-5" />
-                      </>
+                      </div>
                     )}
                   </button>
 
@@ -342,9 +450,9 @@ export function Login() {
                 <div className="mt-12 pt-10 border-t border-white/5 text-center">
                   <p className="text-gray-600 font-black text-[10px] uppercase tracking-[0.3em]">
                     {userAuthView === 'login' ? (
-                      <>UNREGISTERED? <button onClick={() => setUserAuthView('signup')} className="text-primary hover:underline ml-2">INITIALIZE NEW PROFILE</button></>
+                      <div style={{ display: 'contents' }}>UNREGISTERED? <button onClick={() => setUserAuthView('signup')} className="text-primary hover:underline ml-2">INITIALIZE NEW PROFILE</button></div>
                     ) : (
-                      <>ACTIVE PROFILE? <button onClick={() => setUserAuthView('login')} className="text-primary hover:underline ml-2">SYNC SESSION</button></>
+                      <div style={{ display: 'contents' }}>ACTIVE PROFILE? <button onClick={() => setUserAuthView('login')} className="text-primary hover:underline ml-2">SYNC SESSION</button></div>
                     )}
                   </p>
                 </div>

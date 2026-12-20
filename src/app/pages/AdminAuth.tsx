@@ -234,7 +234,7 @@ export function AdminAuth() {
                 
                 <div className="pt-4 space-y-4">
                   <button disabled={isLoading} className="w-full bg-primary text-black py-5 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-white flex items-center justify-center gap-3 transition-all shadow-[0_0_40px_rgba(175,255,0,0.1)] active:scale-95">
-                    {isLoading ? <Loader2 className="animate-spin" /> : <>INITIALIZE CONNECTION <ChevronRight className="w-4 h-4" /></>}
+                    {isLoading ? <Loader2 className="animate-spin" /> : <div className="flex items-center gap-3">INITIALIZE CONNECTION <ChevronRight className="w-4 h-4" /></div>}
                   </button>
 
                   {authView === 'login' && (

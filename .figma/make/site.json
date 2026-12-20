@@ -1,0 +1,10 @@
+{
+  "description": "Discover personalized workout planners that help fitness enthusiasts achieve their goals through tailored routines and progress tracking.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

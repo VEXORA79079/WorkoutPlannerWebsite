@@ -78,12 +78,32 @@ export function UserPage() {
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Profile initialization failed');
 
-        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+        const { data: { session }, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
         if (signInError) throw signInError;
+        
+        // Log Login Event
+        await fetch(`https://${projectId}.supabase.co/functions/v1/make-server-89d9fedf/log-login`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${session?.access_token}`,
+            'apikey': publicAnonKey
+          }
+        });
+        
         toast.success('Biometric profile initialized.');
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data: { session }, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        
+        // Log Login Event
+        await fetch(`https://${projectId}.supabase.co/functions/v1/make-server-89d9fedf/log-login`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${session?.access_token}`,
+            'apikey': publicAnonKey
+          }
+        });
+
         toast.success('Session Synchronized.');
       }
     } catch (err: any) {
@@ -200,10 +220,10 @@ export function UserPage() {
               {isAuthLoading ? (
                 <Loader2 className="w-6 h-6 animate-spin" />
               ) : (
-                <>
+                <div style={{ display: 'contents' }}>
                   {authMode === 'login' ? <LogIn className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
                   {authMode === 'login' ? 'INITIALIZE SESSION' : 'DEPLOY PROFILE'}
-                </>
+                </div>
               )}
             </button>
           </form>

@@ -14,15 +14,6 @@ export function BiometricsCTA() {
       className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-20"
     >
       <div className="relative overflow-hidden rounded-[3.5rem] bg-[#0F1110] border border-white/5 shadow-[0_0_80px_rgba(0,0,0,0.5)] flex flex-col lg:flex-row items-center justify-between p-12 lg:p-24 gap-12">
-        {/* Background Image Subtle Overlay */}
-        <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
-          <img 
-            src={biometricsImg} 
-            alt="" 
-            className="w-full h-full object-cover grayscale mix-blend-overlay"
-          />
-        </div>
-        
         <div className="relative z-10 max-w-2xl text-left">
           <h2 className="text-6xl lg:text-8xl font-black text-white leading-[0.85] uppercase italic tracking-tighter mb-10">
             ACCELERATE <br />

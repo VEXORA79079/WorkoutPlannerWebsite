@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { motion as Motion } from 'motion/react';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { Link, useNavigate } from 'react-router';
@@ -18,7 +18,7 @@ export function Hero() {
     <div className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="lg:grid lg:grid-cols-2 lg:gap-20 items-center">
-          <motion.div 
+          <Motion.div 
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
@@ -40,8 +40,18 @@ export function Hero() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-6 items-center">
-              <Link to={isLoggedIn ? "/dashboard" : "/login"} className="group bg-primary text-black px-12 py-6 rounded-full text-sm font-black uppercase tracking-widest hover:bg-white transition-all shadow-[0_0_40px_rgba(175,255,0,0.2)] hover:shadow-[0_0_60px_rgba(175,255,0,0.4)] active:scale-95 text-center flex items-center gap-3">
-                {isLoggedIn ? "Access Dashboard" : "Access Portal"} <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              <Link 
+                to={isLoggedIn ? "/dashboard?start=true" : "/login"} 
+                className="group bg-primary text-black px-12 py-6 rounded-full text-sm font-black uppercase tracking-widest hover:bg-white transition-all shadow-[0_0_40px_rgba(175,255,0,0.2)] hover:shadow-[0_0_60px_rgba(175,255,0,0.4)] active:scale-95 text-center flex items-center gap-3"
+              >
+                {isLoggedIn ? "START PROTOCOL" : "ACCESS PORTAL"} <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </Link>
+              
+              <Link 
+                to="/zenith-mode"
+                className="group border border-white/10 text-white px-10 py-6 rounded-full text-sm font-black uppercase tracking-widest hover:border-cyan-400 hover:text-cyan-400 transition-all active:scale-95 text-center flex items-center gap-3 bg-white/5 backdrop-blur-md"
+              >
+                ZENITH RECOVERY <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_10px_#22d3ee]" />
               </Link>
             </div>
 
@@ -59,9 +69,9 @@ export function Hero() {
                 <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest leading-tight">Cloud <br />Sync</span>
               </div>
             </div>
-          </motion.div>
+          </Motion.div>
 
-          <motion.div 
+          <Motion.div 
             initial={{ opacity: 0, scale: 0.95, rotate: 2 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             transition={{ duration: 1, delay: 0.2 }}
@@ -93,7 +103,7 @@ export function Hero() {
             {/* Background Glows */}
             <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/20 rounded-full blur-[120px] -z-10" />
             <div className="absolute -bottom-20 -left-20 w-96 h-96 bg-indigo-500/20 rounded-full blur-[120px] -z-10" />
-          </motion.div>
+          </Motion.div>
         </div>
       </div>
     </div>

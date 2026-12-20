@@ -81,7 +81,7 @@ export function Navbar() {
               {isLoading ? (
                 <div className="h-10 w-24 bg-white/5 animate-pulse rounded-full" />
               ) : user ? (
-                <>
+                <div style={{ display: 'contents' }}>
                   <Link to="/user" className="flex flex-col items-end group">
                     <span className="text-[10px] font-black text-primary uppercase tracking-widest group-hover:text-white transition-colors">ATHLETE</span>
                     <span className="text-sm font-black text-white leading-tight">
@@ -95,7 +95,7 @@ export function Navbar() {
                   >
                     <LogOut className="w-5 h-5" />
                   </button>
-                </>
+                </div>
               ) : (
                 <Link to="/login" className="bg-primary text-black px-8 py-3 rounded-full text-xs font-black uppercase tracking-widest hover:bg-white transition-all shadow-[0_0_30px_rgba(175,255,0,0.2)] hover:shadow-[0_0_40px_rgba(175,255,0,0.3)] active:scale-95">
                   Access Portal

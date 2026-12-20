@@ -9,7 +9,7 @@ import {
   Search, 
   Bell, 
   ChevronRight, 
-  LayoutDashboard,
+  LayoutGrid,
   Calendar,
   ShieldCheck,
   ShieldAlert,
@@ -184,31 +184,34 @@ export function AdminDashboard() {
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.05 }}
-                      className="py-8 border-b border-white/5 flex items-center justify-between group hover:bg-white/[0.01] transition-all px-10"
+                      className={`py-5 border-b border-white/5 flex items-center justify-between group hover:bg-white/[0.01] transition-all px-8 ${log.isLogin ? 'bg-primary/5' : ''}`}
                     >
-                      <div className="flex items-center gap-8 min-w-[280px]">
-                        <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 text-sm font-black italic">
-                          {(log.user || 'A').charAt(0).toUpperCase()}
+                      <div className="flex items-center gap-6 min-w-[280px]">
+                        <div className={`w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-[10px] font-black italic ${log.isLogin ? 'bg-primary text-black' : 'bg-white/5 text-gray-400'}`}>
+                          {log.isLogin ? <Terminal className="w-4 h-4" /> : (log.user || 'A').charAt(0).toUpperCase()}
                         </div>
-                        <span className="text-lg font-black text-white uppercase tracking-tight group-hover:text-primary transition-colors">{log.user.toUpperCase()}</span>
+                        <div className="flex flex-col">
+                          <span className="text-base font-black text-white uppercase tracking-tight group-hover:text-primary transition-colors">{log.user.toUpperCase()}</span>
+                          <span className="text-[8px] font-black text-gray-500 uppercase tracking-widest">{log.email}</span>
+                        </div>
                       </div>
 
                       <div className="flex-grow">
-                        <h3 className="text-xl font-black text-white uppercase italic tracking-tighter leading-none mb-1">
+                        <h3 className="text-base font-black text-white uppercase italic tracking-tighter leading-none mb-1">
                           {log.workoutName.replace(/\s+/g, '_').toUpperCase()}
                         </h3>
-                        <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em] italic">
-                          {log.intensity.toUpperCase()} INTENSITY
+                        <p className={`text-[8px] font-black uppercase tracking-[0.2em] italic ${log.isLogin ? 'text-indigo-400' : 'text-primary'}`}>
+                          {log.isLogin ? 'NEURAL_HANDSHAKE' : `${log.intensity.toUpperCase()} INTENSITY`}
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-12">
-                        <span className="text-lg font-black text-white/60 tabular-nums">
-                          {log.duration.includes(":") ? log.duration : 
-                           log.duration.includes("min") ? log.duration.replace(" min", ":00") : log.duration}
+                      <div className="flex items-center gap-10">
+                        <span className="text-base font-black text-white/60 tabular-nums">
+                          {log.isLogin ? '--:--' : (log.duration.includes(":") ? log.duration : 
+                           log.duration.includes("min") ? log.duration.replace(" min", ":00") : log.duration)}
                         </span>
-                        <div className="px-5 py-1.5 rounded-lg border border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-[0.2em] shadow-[0_0_20px_rgba(175,255,0,0.1)]">
-                          VERIFIED
+                        <div className={`px-4 py-1.5 rounded-lg border text-[8px] font-black uppercase tracking-[0.2em] shadow-[0_0_20px_rgba(175,255,0,0.1)] ${log.isLogin ? 'border-indigo-500/30 bg-indigo-500/5 text-indigo-400' : 'border-primary/30 bg-primary/5 text-primary'}`}>
+                          {log.isLogin ? 'AUTHORIZED' : 'VERIFIED'}
                         </div>
                       </div>
                     </motion.div>
@@ -224,12 +227,16 @@ export function AdminDashboard() {
             <div className="space-y-12">
               <div className="bg-white/[0.02] backdrop-blur-3xl rounded-[3rem] border border-white/10 p-10 shadow-2xl relative overflow-hidden group">
                 <div className="absolute top-0 right-0 w-40 h-40 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-                <h3 className="text-xl font-black text-white uppercase italic tracking-tighter mb-10 relative z-10">Quick Actions</h3>
+                <div className="flex items-center justify-between mb-10 relative z-10">
+                  <h3 className="text-xl font-black text-white uppercase italic tracking-tighter">Quick Actions</h3>
+                  <Link to="/admin/portals" className="text-[9px] font-black text-primary hover:text-white transition-colors uppercase tracking-[0.2em]">VIEW_ALL_PORTALS</Link>
+                </div>
                 <div className="space-y-6 relative z-10">
-                  <QuickActionButton icon={<Dumbbell className="w-5 h-5" />} label="DEPLOY NEW PROTOCOL" />
-                  <QuickActionButton icon={<LayoutDashboard className="w-5 h-5" />} label="UPDATE VIDEO NODES" />
-                  <QuickActionButton icon={<Users className="w-5 h-5" />} label="ATHLETE ACCESS MGMT" />
-                  <QuickActionButton icon={<Calendar className="w-5 h-5" />} label="SCHEDULE GLOBAL SYNC" />
+                  <QuickActionButton icon={<Activity className="w-5 h-5" />} label="LIVE PROTOCOL STREAM" to="/admin/portals/user-activity" />
+                  <QuickActionButton icon={<Dumbbell className="w-5 h-5" />} label="DEPLOY NEW PROTOCOL" to="/admin/portals/deploy" />
+                  <QuickActionButton icon={<LayoutGrid className="w-5 h-5" />} label="UPDATE VIDEO NODES" to="/admin/portals/update-nodes" />
+                  <QuickActionButton icon={<Users className="w-5 h-5" />} label="ATHLETE ACCESS MGMT" to="/admin/portals/athlete-mgmt" />
+                  <QuickActionButton icon={<Calendar className="w-5 h-5" />} label="SCHEDULE GLOBAL SYNC" to="/admin/portals/global-sync" />
                 </div>
               </div>
 
@@ -284,9 +291,10 @@ function AdminStatsCard({ label, value, trend, icon, status }: { label: string, 
   );
 }
 
-function QuickActionButton({ icon, label }: { icon: React.ReactNode, label: string }) {
+function QuickActionButton({ icon, label, to }: { icon: React.ReactNode, label: string, to?: string }) {
+  const Component = to ? Link : 'button';
   return (
-    <button className="w-full flex items-center justify-between p-5 rounded-2xl bg-white/[0.03] hover:bg-primary hover:text-black border border-white/5 hover:border-primary transition-all duration-300 group text-left">
+    <Component to={to as string} className="w-full flex items-center justify-between p-5 rounded-2xl bg-white/[0.03] hover:bg-primary hover:text-black border border-white/5 hover:border-primary transition-all duration-300 group text-left">
       <div className="flex items-center gap-5">
         <div className="p-2.5 bg-white/5 rounded-xl group-hover:bg-black/10 transition-all text-gray-500 group-hover:text-black">
           {icon}
@@ -294,6 +302,6 @@ function QuickActionButton({ icon, label }: { icon: React.ReactNode, label: stri
         <span className="text-[10px] font-black uppercase tracking-widest">{label}</span>
       </div>
       <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-black transition-colors" />
-    </button>
+    </Component>
   );
 }
